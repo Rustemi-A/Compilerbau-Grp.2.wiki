@@ -1,5 +1,3 @@
-# Semantische Analyse
-
 Hier war die Aufgabe, die ungetypte Abstrakte Syntax zu typisieren. 
 Während dem Typisierungsprozess wird außerdem auf semantische Korrektheit überprüft, das heißt die kontextsensitiven Nebenbedingungen, die von unserem Parser nicht überprüft werden können.
 
