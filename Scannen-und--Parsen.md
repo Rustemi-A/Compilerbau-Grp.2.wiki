@@ -47,3 +47,8 @@ statement: Klaauf_Gesch statements Klazu_Gesch { Block $2 }
         | stmtExpr Semikolon { StmtExprStmt $1 }
         | Semikolon { Empty }   
 ```
+
+# Aufteilung
+Der Scanner wurde von [Daniel Kröker](https://github.com/Daniel-Kroeker) erstellt.
+Der Parser wurde von [Lukas Klein](https://github.com/LukasKlein00) und [Daniel Kröker](https://github.com/Daniel-Kroeker) erstellt.
+[Etienne Zink](https://github.com/etienneZink) unterstützte die beiden bei der Erstellung des Parsers, mithilfe des aufgebauten _Know-Hows_ in Haskell.
