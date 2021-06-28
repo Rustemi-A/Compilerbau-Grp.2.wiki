@@ -2,7 +2,7 @@ Hier war die Aufgabe, die ungetypte Abstrakte Syntax zu typisieren.
 Während dem Typisierungsprozess wird außerdem auf semantische Korrektheit überprüft, das heißt die kontextsensitiven Nebenbedingungen, die von unserem Parser nicht überprüft werden können.
 
 
-## getypte Abstrakte Syntax (`TypedAST.hs`)
+# getypte Abstrakte Syntax (`TypedAST.hs`)
 
 Zuerst muss der Datentyp der ungetypten Abstrakten Syntax (AST) so erweitert werden, dass jedem Knoten des darunterliegenden Baumes ein Typrepräsentation hinzugefügt werden kann.
 Dazu dient der Hilfstyp `data Typed ast = Typed U.Type ast` , wobei `ast` eine Typvariable ist und für den typisierten Knoten steht. Also hat eine typisierte Expression beispielsweise den Typ `Typed Expr`.
@@ -15,13 +15,14 @@ data Stmt
 	| If (Typed Expr) (Typed Stmt) (Maybe (Typed Stmt))
 	| ...
 ```
+Auch kommt bei der Expression der Fall `StaticClass` hinzu, um Zugriffe auf statische Klassen zu ermöglichen.
 
 
-## Semantische Analyse (`TypeCheck.hs`)
+# Semantische Analyse (`TypeCheck.hs`)
 
 Da die Datentypen für die ungetypte und getypte AST oft gleiche Namen und Konstruktoren haben, werden die getypten mit dem Präfix `T` importiert.
 
-### Hilfsfunktionen /-typen
+## Hilfsfunktionen /-typen
 
 Hier werden zuerst einige Funktionen zum Extrahieren von Feldern aus dem ungetypten AST definiert.
 
@@ -34,14 +35,17 @@ Während die anderen Teile des Compilers mit Runtime Exceptions bei Fehlern arbe
 Die Funktion `typeCheck` kapselt dies und ermöglicht nach außen hin ein Arbeiten mit Exceptions. Außerdem wird die Class-Liste befüllt.
 Hier werden auch Klassen von `java.lang`, die in Java ohne import verwendet werden können, hinzugefügt damit diese auch im Source Code genutzt werden können (`Object, String`).
 
+Auch wird hier der Datentyp `Context` definiert, der später angibt, ob sich der Typchecker gerade in einer statischen Methode, Konstruktor oder Instanzmethode befindet.
+
 Als letztes wird noch ein Hilfstyp für die eigentlichen Funktionen der semantischen Analyse definiert: `TypeChecker u t`, wobei `u` und `t` Typvariablen für den Datentyp des ungetypten bzw. des getypten AST sind.
 Also zum Beispiel `TypeChecker Class T.Class` für die Funktion der Analyse von `Class`. Zurückgegeben wird entweder eine Fehlermeldung oder der Typisierte Teil des AST (`Either String (T.Typed t)`).
 
 
-### Semantische Analyse
+## Semantische Analyse
 
 Hier gibt es für `Class, Field, Method, Expr, StmtExpr und Stmt` jeweils eine Funktion vom Typ `TypeChecker u t`, die das jeweilige Element analysiert und typisiert. 
 Als Parameter bekommt die Funktion zuerst die Symboltabelle `symtab`, die alle lokalen Variablen mit Namen und Typ enthält. Das nächste Argument ist die Klassenliste, die alle zugreifbaren Klassen enthält (+ java.lang.{Object, String}, im Javacode ohne 'java.lang').
+Das vorletzte Argument ist der aktuelle Kontext.
 Darauf kommt das Element des ungetypten AST.
 
 Generell ist der Ablauf der Analyse immer gleich, wobei alle Schritte je nach Fall nicht nötig ausgeführt werden):
@@ -52,7 +56,7 @@ Generell ist der Ablauf der Analyse immer gleich, wobei alle Schritte je nach Fa
 
 Im Folgenden soll nur auf besondere Fälle eingegangen werden.
 
-#### Statements
+### Statements
 
 **Block:** Hier gibt es die Hilfsfunktionen `mightReturn` und `willReturn`, die angeben, ob sich in einem Block ein return-Statement befindet. Nur in diesem Fall kann der Block einen Typ, der nicht `void` ist, haben.
 Sind in einem Block mehrere Statements, muss
@@ -62,20 +66,27 @@ Sind in einem Block mehrere Statements, muss
 3. falls mehrere Statments returnen könnten (z. B. mehrere Ifs), die Typen übereinstimmen.
 
 
-#### Statement-Expressions
+### Statement-Expressions
 
-**Assign:** Hier muss neben dem Typcheck noch überprüft werden, ob auf ein finales Feld zugegriffen wird. Dies kann nur der Fall sein wenn `exprLeft` der Fall `LocalOrFieldVar` oder `InstVar` ist.
+**Assign:** Hier muss neben dem Typcheck noch überprüft werden, ob ein finales Feld verändert wird. Dies kann nur der Fall sein wenn `exprLeft` der Fall `LocalOrFieldVar` oder `InstVar` ist. Falls der Typchecker im Kontext des Konstruktors ist, muss es jedoch erlaubt werden.
 
 **New / MethodCall:** Hier muss neben den Typen der Parameter auch überprüft werden, ob ein Konstruktor bzw. eine Methode mit derselben Anzahl an Parametern und denselben Typen existiert, wie im Konstruktor-/ Methodenaufruf angegeben wurde. Die Funktion `matchParams` übernimmt dies.
-Bei Methode wird außerdem auf passenden Namen überprüft.
+Bei Methode wird außerdem auf passenden Namen und Kontext überprüft.
 
 
-#### Expressions
+### Expressions
 
 **Binary:** Bei einem binären Ausdruck ist der resultierende Typ je nach Operator verschieden: `10 + 2 :: int` und `10 == 2 :: boolean`. Dies wird hier überprüft.
 
+**LocalOrFieldVar:** Hier werden folgende drei Schritte nacheinander ausprobiert, wobei der erste funktionierende Fall die Funktion erfolgreich beendet:
 
-### java.lang Klassen
+1. Lokale Variablen in `symtab`
+2. Instanzfelder (mit Überprüfung auf Kontext)
+3. Statische Klassen (Hier wird dann auch der neue Fall aus dem typisierten AST `StaticClass` zurückgegeben)
+
+**InstVar:** Auch hier wird auf Kontext überprüft.
+
+## java.lang Klassen
 
 Schließlich sind noch einige Standard-Klassen definiert, damit diese Typen im Code verwendet werden können (da wir keine imports haben).
 
