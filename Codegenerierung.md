@@ -1,2 +1,4 @@
 # Konstantenpool
-Der Konstantenpool ist Teil eines Classfile und enthält die Klassenspizifischen Konstanten wie Fields, Methoden und Aufrufe.
+Der Konstantenpool ist Teil eines Classfile und enthält die Klassenspizifischen Konstanten wie Fields, Methoden und Aufrufe. Um den Konstantenpool zu erstellen wird der getypte Abstrakte Syntaxbaum genutzt. Er wird nach den erforderlichen Daten durchsucht, und diese werden in eine neue Datenstruktur geschrieben, den Abstraken Konstantenpool, der Teil des Abstraken Classfile ist. 
+## Erstellen Abstrakter Konstantenpool
+Der Konstantenpool enthält immer den Konstruktoraufruf der Superklasse. Da in der vereinfachten Form des Java keine vererbung möglich ist, ist dies immer `Object` und kann dierekt in die Datenstruktur in die liste eingefügt werden.
