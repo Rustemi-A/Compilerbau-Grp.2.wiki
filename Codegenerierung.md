@@ -1,4 +1,4 @@
-# Konstantenpool
+# Konstantenpool(ConstPool.hs)
 ## Aufgabe
 Der Konstantenpool ist Teil eines Classfile und enthält die Klassen spezifischen Konstanten wie Fields, Methoden und Aufrufe. Um den Konstantenpool zu erstellen, wird der getypte abstrakte Syntaxbaum genutzt. Er wird nach den erforderlichen Daten durchsucht, und diese werden in eine neue Datenstruktur geschrieben, den abstrakten Konstantenpool, der Teil des abstrakten Classfile ist. 
 ## Abstrakter Konstantenpool
@@ -10,7 +10,6 @@ Ein Konstruktoraufruf wird genau wie ein Methodenaufruf gehandhabt. Es wird ein 
 
 Als Nächstes werden alle Attribute und Methoden der Klasse in `CP_Infos` eingefügt. Da diese bereits in einer Liste im Syntaxbaum vorliegen kann man sie direkt einfügen. Um das Generieren der `Utf8_Info` auf alle Listenelemente anzuwenden, wird die Haskellfunktion `concatMap `verwendet.
 
-
 Der kompliziertste Teil waren die Methoden aufrufe und die Attribut-Referenzen. Diese müssen im Syntaxbaum gesucht werden und dann wie oben beschrieben eingefügt werden. Dazu wird der Syntaxbaum rekursiv dursucht und beim Auffinden eines Methodenaufrufs oder einer Attribut-Referenz werden die gewünschten Elemente eingefügt. Methodenaufrufe und die Attribut-Referenzen wurden in getrennten Funktionen abgearbeitet, damit beim Programmieren eine bessere Übersicht vorhanden war und einzeln besser getestet werden konnte.
 
-Da im Syntaxbaum zwischen einer Lokalen variable und einem Field kein Unterschied gemacht wird, muss bei `FieldRef_Info` noch mit der Liste von Fields geprüft werden, ob es sich wirklich um eine Feldreferenz handelt. 
+Da im Syntaxbaum zwischen einer Lokalen variable und einem Field kein Unterschied gemacht wird, muss bei `FieldRef_Info` noch mit der Liste von Fields geprüft werden, ob es sich wirklich um eine Feldreferenz handelt. Field Calls sind Ähnlich wie Method Calls aufgebaut.
