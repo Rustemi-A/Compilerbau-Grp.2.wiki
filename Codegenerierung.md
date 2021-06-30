@@ -1,7 +1,7 @@
 # Konstantenpool
 ## Aufgabe
 Der Konstantenpool ist Teil eines Classfile und enthält die Klassenspizifischen Konstanten wie Fields, Methoden und Aufrufe. Um den Konstantenpool zu erstellen wird der getypte Abstrakte Syntaxbaum genutzt. Er wird nach den erforderlichen Daten durchsucht, und diese werden in eine neue Datenstruktur geschrieben, den Abstraken Konstantenpool, der Teil des Abstraken Classfile ist. 
-## Erstellen Abstrakter Konstantenpool
+## Abstrakter Konstantenpool
 Die Datenstruktur des Konstantenpools wird mit dem zu verfügung gestellten Modul Jvm umgesetzt. Im Module ClassFormat gibt es die Datensruktur `CP_Infos`, die ein Abstrakter Konstantenpool für haskell ist.
 
 Der Konstantenpool enthält immer den Konstruktoraufruf der Superklasse. Da in der vereinfachten Form des Java keine Vererbung möglich ist, ist dies immer `Object` und kann dierekt in `CP_Infos` in die liste eingefügt werden.
